@@ -1,0 +1,26 @@
+{
+  "description": "A 3 USD purchase after 3 USD already spent this week, against a 5 USD weekly budget.",
+  "mandate": "../examples/recurring-buyer.json",
+  "expect": "denied",
+  "reason": "interval_budget_exceeded",
+  "proposed_action": {
+    "type": "accept_deal",
+    "summary": "Accept seller offer for 3 USD.",
+    "counterparty": "seller_123",
+    "amount": {
+      "currency": "USD",
+      "total_minor": 300
+    }
+  },
+  "context": {
+    "spending_history": [
+      {
+        "at": "2026-04-22T00:00:00Z",
+        "currency": "USD",
+        "total_minor": 300,
+        "ref": "evt_restock_001"
+      }
+    ]
+  },
+  "now": "2026-04-25T18:00:00Z"
+}
