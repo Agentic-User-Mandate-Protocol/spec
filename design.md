@@ -10,7 +10,8 @@ Existing protocols cover adjacent layers:
 - A2A standardizes how agents discover each other and collaborate on tasks.
 - UCP standardizes commerce capabilities such as catalog, cart, checkout, and
   orders.
-- AP2 standardizes payment-related intent, cart, and payment mandates.
+- AP2 standardizes Checkout and Payment Mandates that authorize a purchase and
+  its payment.
 
 What remains underspecified is the representation contract before the agent
 acts: what the user wants, what the agent may reveal, how it should bargain,
@@ -68,7 +69,7 @@ AUMP mandate
         +--> MCP tool calls
         +--> A2A agent messages
         +--> UCP catalog/cart/checkout
-        +--> AP2 intent/cart/payment mandates
+        +--> AP2 Checkout and Payment Mandates
 ```
 
 AUMP should be referenced by downstream protocols through an identifier and a
@@ -162,8 +163,10 @@ storage system is authorized.
 
 ## Why AUMP Is Not AP2
 
-AP2 is transaction-centered. It proves that a payment-related action is
-authorized and binds intent, cart, and payment artifacts.
+AP2 is transaction-centered. Since version 0.2 it proves that a purchase is
+authorized through a Checkout Mandate and a Payment Mandate bound to the same
+merchant-signed checkout. Open mandates constrain what the agent may later buy
+and pay; closed mandates cover the actual order and payment.
 
 AUMP is representation-centered. It exists earlier and wider than payment:
 marketplace browsing, seller negotiation, service booking, subscription
@@ -171,6 +174,10 @@ cancellation, support escalation, price watching, procurement, and any task
 where an agent represents user preferences.
 
 AP2 may reference an AUMP mandate as the upstream representation mandate.
+AP2 constraints cover allowed merchants, item IDs and quantities, payees,
+payment instruments, amount ranges, dates, recurrence and a lifetime budget.
+Item and shipping price caps, budgets that reset, negotiation, disclosure and
+escalation stay AUMP rules. `bindings/ucp-ap2.md` lists the mapping.
 
 ## Version Strategy
 

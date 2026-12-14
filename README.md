@@ -57,9 +57,13 @@ examples/
   marketplace-buyer.json
   marketplace-seller.json
   delegated-shopping.json
+  recurring-buyer.json
+  ap2-shopping.json
 test-vectors/
   valid-marketplace-buyer.json
   invalid-over-budget-action.json
+  invalid-item-and-shipping-action.json
+  invalid-interval-budget-action.json
 security.md
 privacy.md
 governance.md

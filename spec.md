@@ -115,6 +115,56 @@ If `authority.mode` is `delegated`, the mandate MUST define at least one
 objective bound such as budget, allowed counterparties, allowed categories,
 time window, or prohibited action list.
 
+#### 6.4.1 Budget
+
+`authority.budget` bounds every proposed action that carries an
+`amount`. Evaluators MUST apply each rule below on its own and report every
+rule an action breaks:
+
+| Rule | Denied with |
+| --- | --- |
+| `amount.currency` differs from `budget.currency` | `hard_constraint_violation`, `currency_mismatch` |
+| The checked total exceeds `max_total_minor` | `hard_constraint_violation`, `price_above_budget` |
+| `amount.item_minor` exceeds `max_item_minor` | `hard_constraint_violation`, `item_above_budget` |
+| `amount.shipping_minor` exceeds `max_shipping_minor` | `hard_constraint_violation`, `shipping_above_budget` |
+| With `reset_interval` set, interval spending plus the checked total exceeds `max_total_minor` while the checked total alone does not | `hard_constraint_violation`, `interval_budget_exceeded` |
+
+The checked total is the greater of `amount.total_minor` and
+`amount.item_minor + amount.shipping_minor`, where a missing component
+counts as zero. A total stated lower than its own item and shipping parts
+therefore cannot pass the total cap.
+
+When the counterparty quotes an item price or a shipping charge, the agent
+MUST pass it as `amount.item_minor` or `amount.shipping_minor`. An
+evaluator cannot check a cap whose component the action omits.
+
+`budget.reset_interval` is OPTIONAL. Without it, each action is checked
+alone and `context.spending_history` is ignored, as in earlier drafts. With
+it, `max_total_minor` also caps the sum of commitments inside the current
+interval:
+
+- `never`: one interval covering the whole mandate lifetime;
+- `daily`, `weekly`, `biweekly`: intervals of 1, 7 or 14 days of
+  86 400 seconds each, starting at `issued_at`;
+- `monthly`, `quarterly`, `annually`: intervals that start 1, 3 or 12
+  calendar months apart, counted from `issued_at` in UTC with the same time
+  of day. When the anchor day does not exist in a month, the interval starts
+  on that month's last day. Each start is computed from `issued_at`, not
+  from the previous start.
+
+The current interval is the latest interval start at or before the evaluation
+time, or `issued_at` when the evaluation time is earlier. Interval spending
+is the sum of `total_minor` over the `context.spending_history` entries
+whose `at` is at or after the current interval start. Entries before it are
+ignored. An entry in a currency other than `budget.currency` MUST deny the
+action with `currency_mismatch`. `max_item_minor` and
+`max_shipping_minor` stay per action and never accumulate.
+
+The runtime MUST pass in `context.spending_history` every commitment it
+allowed under the mandate in the current interval. The evaluator cannot detect
+an omitted entry, so keeping that history complete stays the runtime's
+responsibility.
+
 ### 6.5 Preferences
 
 Hard constraints MUST be enforced before soft preferences.
@@ -138,6 +188,23 @@ that contains mandate-derived information.
 
 Fields marked as protected MUST NOT be disclosed to counterparties unless an
 allow rule matches the field and counterparty context.
+
+A disclosure rule applies to a disclosure only when all of these hold:
+
+- its `field` equals the disclosed field;
+- its `counterparty_scope`, when present and neither empty nor `*`, equals
+  `proposed_action.counterparty`;
+- every entry in its `required_conditions`, when present, is listed in the
+  evaluation `context.conditions`.
+
+A matching `prohibited` rule MUST deny the disclosure with
+`disclosure_denied`. A `prohibited` rule scoped to a counterparty also
+applies when the action names no counterparty. Under `default: deny`, a
+disclosure MUST be denied unless a matching `allowed` rule applies to it.
+
+The `condition` text is for people. Evaluators do not interpret it;
+recipient and situation checks belong in `counterparty_scope` and
+`required_conditions`.
 
 ### 6.8 Escalation
 
